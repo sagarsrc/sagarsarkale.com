@@ -31,7 +31,7 @@ const workEntries: WorkEntry[] = [
     role: 'Founder',
     type: 'founder',
     period: 'Dec 2025 – Present',
-    logo: 'https://quickcall.dev/favicon-96x96.png',
+    logo: 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/work/quickcall.png',
     url: 'https://quickcall.dev',
     highlights: [
       'Compounding intelligence for agentic engineering teams',
@@ -42,6 +42,26 @@ const workEntries: WorkEntry[] = [
     links: [
       { label: 'quickcall.dev', href: 'https://quickcall.dev' },
       { label: 'changelog', href: 'https://quickcall.dev/changelog' },
+    ],
+  },
+  {
+    company: '1st Principles AI',
+    role: 'AI Engineering Advisor',
+    type: 'consultant',
+    period: 'Jun 2026 – Present',
+    logo: 'https://1stprinciples.ai/favicon.svg',
+    url: 'https://1stprinciples.ai',
+    highlights: [
+      'Mentored engineers from Tier-3 colleges into a client delivery team for production AI media workflows',
+      'Built a multi-stage agentic pipeline for shot and scene detection, subject selection, editorial planning, and dynamic reframing',
+      'Converted ~100 hours of sports, television, and film from 16:9 into mobile-first 9:16 content',
+      'Reauthored long-form archives into episodic micro-dramas by finding narrative chapters and stitching coherent short-form stories',
+      'Applied QuickCall learnings — shared context, reusable workflows, and review loops — to strengthen delivery across the organization',
+    ],
+    context: 'Delivered through <a href="https://www.amagi.com/" target="_blank" rel="noopener noreferrer">**Amagi**</a>\'s cloud media ecosystem. The team\'s work is now being demonstrated to some of the largest media companies in the US.',
+    links: [
+      { label: '1stprinciples.ai', href: 'https://1stprinciples.ai' },
+      { label: 'amagi.com', href: 'https://www.amagi.com/' },
     ],
   },
   {

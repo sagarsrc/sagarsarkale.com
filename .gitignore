@@ -2,6 +2,7 @@
 
 *.env
 secrets/
+/internal/
 
 # dependencies
 /node_modules

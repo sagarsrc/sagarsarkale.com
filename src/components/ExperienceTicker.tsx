@@ -1,7 +1,7 @@
 'use client';
 
 const companies = [
-  { name: 'quickcall.dev', logo: 'https://quickcall.dev/favicon-96x96.png' },
+  { name: 'quickcall.dev', logo: 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/work/quickcall.png' },
   { name: 'Yral', logo: '/work/yral.png' },
   { name: 'People+AI', logo: 'https://pbs.twimg.com/profile_images/1705160569756479489/2b-7UAQ8_400x400.jpg' },
   { name: 'smallstep.ai', logo: 'https://framerusercontent.com/images/cm62IqDlxSYtaLaLmTfJGnJz0C4.png' },
