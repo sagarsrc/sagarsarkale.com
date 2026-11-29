@@ -8,6 +8,7 @@ import './landing.css';
 import Image from 'next/image';
 import { SocialIcons } from '@/components/SocialIcons';
 import { ScrollStage } from '@/components/ScrollStage';
+import { siteConfig } from '@/config/site';
 
 const CALL = 'https://calendar.app.google/z5J1gxmUkQ3vvzjT6';
 
@@ -125,11 +126,13 @@ export default function Home() {
             </div>
             <a className="mast-cta" href="#contact">Let’s build one for you</a>
           </div>
+          {siteConfig.landing.showScrollCue && (
           <a className="landing-next" href="#introduction" aria-label="Read the introduction">
             <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M10 3v17m-7-7 7 7 7-7" />
             </svg>
           </a>
+          )}
         </section>
         <ScrollVar className="landing-intro" id="introduction" start={0.95} end={0.75}>
           <div className="snap-point" aria-hidden="true" />
