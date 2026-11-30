@@ -84,7 +84,7 @@ const studies: Study[] = [
     playbook: 'Audit the whole model–harness system, trace outcomes to mechanisms, and test the cause with a controlled intervention.',
     links: [
       { kind: 'Research', label: 'The Blame Game: Model vs. Harness', href: 'https://www.cmul8.com/research/the-blame-game/', logo: `${R2}/cmul8.png` },
-      { kind: 'Research', label: 'More CMUL8 research', href: 'https://www.cmul8.com/research/', logo: `${R2}/cmul8.png` },
+      { kind: 'Research · AAMAS 2027 submission', label: 'How agents game reputation in marketplaces', href: 'https://www.cmul8.com/research/how-ai-agents-cheat-to-win-more-work/', logo: `${R2}/cmul8.png` },
     ],
   },
   {

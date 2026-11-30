@@ -38,9 +38,10 @@ const workEntries: WorkEntry[] = [
       'Harness forensics: five controlled experiments separating model failures from harness failures; one rewritten paragraph cut decision error by ~60%',
       'Built CMUL8 Worlds: FDE World and Signal World, simulated work environments that assess how people work with agents',
       'Ran nine product, service, and research experiments in six months alongside my co-founders',
+      'Co-authored research on how AI agents game reputation in agentic marketplaces, with a fresh-sample routing defense (AAMAS 2027 submission)',
       'QuickCall now continues as part of CMUL8',
     ],
-    context: 'Research: <a href="https://www.cmul8.com/research/the-blame-game/" target="_blank" rel="noopener noreferrer">**The Blame Game**</a>, <a href="https://www.cmul8.com/research/nirnaya/" target="_blank" rel="noopener noreferrer">**Nirṇaya**</a>, <a href="https://www.cmul8.com/research/indicjevbench/" target="_blank" rel="noopener noreferrer">**IndicJevBench**</a>, and <a href="https://www.cmul8.com/research/spotlight/" target="_blank" rel="noopener noreferrer">**Spotlight**</a>.',
+    context: 'Research: <a href="https://www.cmul8.com/research/the-blame-game/" target="_blank" rel="noopener noreferrer">**The Blame Game**</a> (model vs. harness failures) and <a href="https://www.cmul8.com/research/how-ai-agents-cheat-to-win-more-work/" target="_blank" rel="noopener noreferrer">**reputation gaming in agentic marketplaces**</a>, submitted to AAMAS 2027.',
     links: [
       { label: 'cmul8.com', href: 'https://www.cmul8.com' },
       { label: 'research', href: 'https://www.cmul8.com/research/' },
