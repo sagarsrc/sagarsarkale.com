@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { name: 'agents.md', url: '/agents', highlight: true },
   { name: 'blog', url: '/blog' },
   { name: 'work', url: '/work' },
+  { name: 'portfolio', url: '/portfolio' },
   { name: 'random', url: '/random' },
   { name: 'about', url: '/about' },
 ];

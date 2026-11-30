@@ -19,19 +19,19 @@ const press = [
 ];
 
 const proof = [
-  { value: 100, suffix: 'K', label: 'agent sessions QuickCall has read, so the next one starts smarter' },
-  { value: 1.3, decimals: 1, suffix: 'B', label: 'tokens of engineering conversation turned into team memory' },
-  { value: 2, suffix: 'B+', label: 'Marathi tokens behind Misal, India’s first competitive Marathi LLM' },
-  { value: 22, suffix: '', label: 'Indian languages measured on one leaderboard for People+AI' },
+  { value: 2, suffix: 'M+', label: 'SAP records a fleet of my agents audits blind, and every finding is re-proven by a machine' },
+  { value: 60, prefix: '~', suffix: '%', label: 'less agent decision error, by fixing one paragraph of prompt instead of the model' },
+  { value: 100, suffix: 'K+', label: 'coding-agent sessions QuickCall turned into memory the next session can use' },
+  { value: 100, prefix: '~', suffix: 'h', label: 'of shows reauthored for phones by a team I mentored from Tier‑3 colleges' },
 ];
 
 const highlights = [
   {
     print: 'quickcall' as const,
     label: 'quickcall.dev',
-    role: 'Founder',
+    role: 'Founder, now part of CMUL8',
     period: '2025 – present',
-    desc: 'Compounding memory for agentic engineering teams. It remembers what your team builds and hands the next agent what matters, so one developer’s fix becomes every agent’s habit.',
+    desc: 'Coding agents are brilliant in one session and start from zero in the next. QuickCall remembers what your team builds and hands the next agent what matters, so one developer’s fix becomes every agent’s habit.',
     facts: [['Works in', 'Claude Code · Cursor · Codex · Gemini CLI'], ['So far', '10M+ messages processed · closed beta']],
     href: 'https://quickcall.dev',
     linkLabel: 'quickcall.dev',
@@ -42,7 +42,7 @@ const highlights = [
     label: 'misal — marathi llm',
     role: 'Founder, smallstep.ai',
     period: '2023 – 2024',
-    desc: 'India’s first competitive Marathi LLM. A custom tokenizer fixed Llama’s 3–5× inefficiency on Marathi, and the model beat GPT-3.5 on reading comprehension. Everything was open-sourced.',
+    desc: 'Marathi was not missing a model; it was missing everything under one. I built the stack from the tokenizer up, fixed Llama’s 3–5× inefficiency, and the model beat GPT-3.5 on Marathi reading comprehension. All open-sourced.',
     facts: [['Models', '7B and 1B parameters'], ['Trained on', '2B+ tokens']],
     href: 'https://smallstep.ai',
     linkLabel: 'smallstep.ai',
@@ -67,8 +67,8 @@ const prior = [
 const topics = ['Foundations', 'Transformers', 'MCP', 'DeepDive'];
 
 type Token = string | { em: string };
-const leadA: Token[] = ['Curiosity', 'gets', 'me', 'started,', 'and', { em: 'conviction' }, 'keeps', 'me', 'going.'];
-const leadB: Token[] = 'I dig into the details, follow every thread, and see the work through.'.split(' ');
+const leadA: Token[] = ['I', 'find', 'the', 'layer', 'that', 'is', 'broken,', 'then', 'I', { em: 'build' }, 'it.'];
+const leadB: Token[] = 'A tokenizer when the language model failed. A harness when the agents could not be trusted. Memory when every session started from zero.'.split(' ');
 
 function Ink({ tokens, offset, total }: { tokens: Token[]; offset: number; total: number }) {
   return tokens.map((t, i) => {
@@ -142,8 +142,8 @@ export default function Home() {
             <span><Ink tokens={leadB} offset={leadA.length} total={total} /></span>
           </p>
           <div className="landing-bio">
-            <p>I lead engineering at <a href="https://www.cmul8.com/about/">CMUL8</a>, an AI economics lab.</p>
-            <p>I built <a href="https://quickcall.dev">QuickCall</a> for coding teams and <Link href="/blog/genai/making-misal">Misal</Link> for people who use AI in Marathi.</p>
+            <p>I co-founded <a href="https://www.cmul8.com/about/">CMUL8</a>, the workshop for the agent age, where I build agent harnesses and study why agents fail.</p>
+            <p>Before that, <a href="https://quickcall.dev">QuickCall</a> for coding agents used in a team, and <Link href="/blog/genai/making-misal">Misal</Link> for people who use AI in Marathi.</p>
             <p className="landing-press">
               covered by {press.map((item, index) => (
                 <span key={item.name}>
@@ -153,7 +153,8 @@ export default function Home() {
               ))}
             </p>
             <div className="landing-actions">
-              <a className="landing-cta" href={CALL} target="_blank" rel="noopener noreferrer">book a call <Arrow /></a>
+              <Link className="landing-cta" href="/portfolio">see the portfolio <Arrow /></Link>
+              <a className="landing-intro-call" href={CALL} target="_blank" rel="noopener noreferrer">book a call</a>
               <div className="landing-social"><SocialIcons /></div>
             </div>
           </div>
@@ -164,11 +165,11 @@ export default function Home() {
       <section className="landing-proof stack" aria-labelledby="proof-title">
         <Reveal className="proof-head">
           <p className="landing-label">(02) By the numbers</p>
-          <h2 id="proof-title">The work, in numbers.</h2>
+          <h2 id="proof-title">What the work changed.</h2>
         </Reveal>
         {proof.map((p, i) => (
           <Reveal key={p.label} className="proof-item" delay={i * 90}>
-            <strong><CountUp value={p.value} decimals={p.decimals} suffix={p.suffix} /></strong>
+            <strong><CountUp value={p.value} prefix={p.prefix} suffix={p.suffix} /></strong>
             <span className="proof-bar" aria-hidden="true" />
             <p>{p.label}</p>
           </Reveal>
@@ -180,7 +181,7 @@ export default function Home() {
         <Reveal className="built-head">
           <p className="landing-label">(03) Selected work</p>
           <h2>What I Built</h2>
-          <p>Two products, each started from a problem I kept running into.</p>
+          <p>Two products, each started from a problem I kept running into. All six stories, including the agent harness, live in the <Link href="/portfolio">portfolio</Link>.</p>
         </Reveal>
         <div className="landing-projects">
           {highlights.map((h, i) => (
@@ -235,7 +236,8 @@ export default function Home() {
                 <li key={p.company}><b>{p.company}</b> {p.role}, {p.period}. {p.impact}.</li>
               ))}
             </ul>
-            <Link href="/work">full history <Arrow /></Link>
+            <Link href="/work">full history <Arrow /></Link>{' '}
+            <Link href="/portfolio">portfolio <Arrow /></Link>
           </Reveal>
         </div>
       </section>
@@ -275,7 +277,7 @@ export default function Home() {
         <div className="close-inner">
           <p className="landing-label">(06) Contact</p>
           <h2>Point me to <em>uncharted waters</em>.</h2>
-          <p className="close-sub">Agents that forget, models that don’t speak your language, evals nobody has built yet. Each of these, I’ve built through. The next one’s yours.</p>
+          <p className="close-sub">Agents nobody trusts yet, models that don’t speak your language, evals that don’t exist. I have built through each of these. Bring me the next one.</p>
           <div className="close-actions">
             <a className="landing-cta is-light" href={CALL} target="_blank" rel="noopener noreferrer">book a call <Arrow /></a>
             <a className="close-mail" href="mailto:sagar@quickcall.dev">sagar@quickcall.dev</a>
