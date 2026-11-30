@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { WorkTabs } from "@/components/WorkTabs";
 
 export const metadata = {
   title: "Work",
@@ -34,7 +35,7 @@ const workEntries: WorkEntry[] = [
     logo: 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/portfolio/logos/cmul8.png',
     url: 'https://www.cmul8.com',
     highlights: [
-      'Designed and built a multi-agent harness for blind discovery in enterprise data: explorers fan out, refuters challenge every hypothesis, and a deterministic verifier re-proves each finding',
+      'Designed and built a multi-agent harness that mines SAP procurement data at 2M+ record scale: cold-start agents in sealed workspaces, explorers fan out, refuters challenge every hypothesis, and a deterministic verifier re-proves each finding',
       'Harness forensics: five controlled experiments separating model failures from harness failures; one rewritten paragraph cut decision error by ~60%',
       'Built CMUL8 Worlds: FDE World and Signal World, simulated work environments that assess how people work with agents',
       'Ran nine product, service, and research experiments in six months alongside my co-founders',
@@ -178,9 +179,10 @@ export default function WorkPage() {
         <h1 className="text-2xl font-semibold leading-snug">work</h1>
         <Breadcrumbs />
       </div>
-      <p className="text-[var(--fg-secondary)] text-sm mb-8">
+      <p className="text-[var(--fg-secondary)] text-sm mb-4">
         what i&apos;ve built, where, and why.
       </p>
+      <WorkTabs active="experience" />
 
       <div className="flex flex-col">
         {workEntries.map((entry, idx) => (
