@@ -23,12 +23,13 @@ export function DownloadResumeButton() {
     <button
       type="button"
       onClick={print}
-      // Inline styles: globals.css resets button colour and padding outside any layer, which beats utilities.
-      style={{ background: 'var(--fg)', color: 'var(--bg)', padding: '0.4rem 0.95rem', borderRadius: '999px' }}
-      className="mb-2 inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85"
+      // Inline colour: globals.css sets button colour outside any layer, which beats utilities.
+      // Styled like the site's other quiet text actions ("← back"), in the accent colour.
+      style={{ color: 'var(--accent)' }}
+      className="mb-2.5 inline-flex cursor-pointer items-center gap-1.5 text-[0.8125rem] lowercase underline-offset-4 hover:underline"
     >
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M2.5 13.5h11" /></svg>
-      download PDF
+      download pdf
     </button>
   );
 }
