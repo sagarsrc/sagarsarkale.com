@@ -10,7 +10,8 @@ export const metadata = {
 const RESUME_URL = 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/resume/sagar-sarkale-resume.html';
 
 export default async function ResumePage() {
-  const html = await fetch(RESUME_URL, { cache: 'force-cache' }).then((r) => {
+  // Unique per build so a stale local fetch cache never serves an old copy.
+  const html = await fetch(`${RESUME_URL}?build=${Date.now()}`, { cache: 'force-cache' }).then((r) => {
     if (!r.ok) throw new Error(`resume fetch failed: ${r.status}`);
     return r.text();
   });
@@ -21,7 +22,7 @@ export default async function ResumePage() {
         <h1 className="text-2xl font-semibold leading-snug">work</h1>
         <Breadcrumbs />
       </div>
-      <p className="text-[var(--fg-secondary)] text-sm mb-4">
+      <p className="text-[var(--fg-secondary)] text-sm mb-6">
         what i&apos;ve built, where, and why.
       </p>
       <WorkTabs active="resume" />

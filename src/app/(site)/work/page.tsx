@@ -179,7 +179,7 @@ export default function WorkPage() {
         <h1 className="text-2xl font-semibold leading-snug">work</h1>
         <Breadcrumbs />
       </div>
-      <p className="text-[var(--fg-secondary)] text-sm mb-4">
+      <p className="text-[var(--fg-secondary)] text-sm mb-6">
         what i&apos;ve built, where, and why.
       </p>
       <WorkTabs active="experience" />
