@@ -20,6 +20,6 @@ I also own what I ship. If something I built breaks on your machine, I'm the per
 
 Writing is how I think. The technical deep-dives live in [the blog](/blog); [random](/random) is where I figure out what I actually believe. If you want to know what kind of person I am, reading something I wrote beats anything I could claim here.
 
-Right now I lead engineering at CMUL8 and build [QuickCall](https://quickcall.dev). If you'd rather talk than read, [book a call](https://calendar.app.google/z5J1gxmUkQ3vvzjT6).
+Right now I lead engineering at CMUL8 and build [QuickCall](https://quickcall.dev). If you'd rather talk than read, [book a call](https://calendar.app.google/ZhNwbEtAJK5CgNWy5).
 
 — Sagar

@@ -27,6 +27,27 @@ interface WorkEntry {
 
 const workEntries: WorkEntry[] = [
   {
+    company: 'CMUL8',
+    role: 'Co-founder',
+    type: 'founder',
+    period: 'Jun 2026 – Present',
+    logo: 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/portfolio/logos/cmul8.png',
+    url: 'https://www.cmul8.com',
+    highlights: [
+      'Designed and built a multi-agent harness for blind discovery in enterprise data: explorers fan out, refuters challenge every hypothesis, and a deterministic verifier re-proves each finding',
+      'Harness forensics: five controlled experiments separating model failures from harness failures; one rewritten paragraph cut decision error by ~60%',
+      'Built CMUL8 Worlds: FDE World and Signal World, simulated work environments that assess how people work with agents',
+      'Ran nine product, service, and research experiments in six months alongside my co-founders',
+      'QuickCall now continues as part of CMUL8',
+    ],
+    context: 'Research: <a href="https://www.cmul8.com/research/the-blame-game/" target="_blank" rel="noopener noreferrer">**The Blame Game**</a>, <a href="https://www.cmul8.com/research/nirnaya/" target="_blank" rel="noopener noreferrer">**Nirṇaya**</a>, <a href="https://www.cmul8.com/research/indicjevbench/" target="_blank" rel="noopener noreferrer">**IndicJevBench**</a>, and <a href="https://www.cmul8.com/research/spotlight/" target="_blank" rel="noopener noreferrer">**Spotlight**</a>.',
+    links: [
+      { label: 'cmul8.com', href: 'https://www.cmul8.com' },
+      { label: 'research', href: 'https://www.cmul8.com/research/' },
+      { label: 'worlds', href: 'https://www.cmul8.com/simulacra/' },
+    ],
+  },
+  {
     company: 'quickcall.dev',
     role: 'Founder',
     type: 'founder',

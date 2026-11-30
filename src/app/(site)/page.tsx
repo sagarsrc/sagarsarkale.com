@@ -10,7 +10,7 @@ import { SocialIcons } from '@/components/SocialIcons';
 import { ScrollStage } from '@/components/ScrollStage';
 import { siteConfig } from '@/config/site';
 
-const CALL = 'https://calendar.app.google/z5J1gxmUkQ3vvzjT6';
+const CALL = 'https://calendar.app.google/ZhNwbEtAJK5CgNWy5';
 
 const press = [
   { name: 'YourStory', href: 'https://yourstory.com/2024/05/for-the-love-of-misal-smallstepai-is-building-an-llm-for-marathi' },

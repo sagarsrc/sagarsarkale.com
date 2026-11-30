@@ -1,0 +1,76 @@
+/* /portfolio — layout and type are Tailwind in page.tsx. This file holds only what
+   utilities cannot express: the page palette, full-bleed escape, dot texture and keyframes. */
+
+body:has(.pf) {
+  --bg: #f7f4eb;
+  --fg: #172c4c;
+  --fg-secondary: #38475a;
+  --fg-muted: #566375;
+  --accent: #224c83;
+  --border: #c6c7be;
+  --surface: #fffaf0;
+}
+.dark body:has(.pf) {
+  --bg: #131e2c;
+  --fg: #f2ecde;
+  --fg-secondary: #d0d7de;
+  --fg-muted: #aab8c6;
+  --accent: #adcbf0;
+  --border: #465263;
+  --surface: #1a2738;
+}
+body:has(.pf) footer { margin-top: 0; }
+main > div:has(> .pf) { max-width: none; padding: 0; }
+
+/* Halftone dots in the current text colour. */
+.pf-dots { background: radial-gradient(circle, currentColor 1.4px, transparent 1.9px) 0 0 / 5px 5px; }
+
+/* ProjectVisual's terminal padding is scoped to .landing on the homepage. */
+.pf .pv-lines { padding: 1.4rem 1.4rem .6rem; display: grid; gap: .75rem; min-height: 15.5em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf .is-in .pf-crop { animation: pf-track 7s ease-in-out 1s infinite; }
+  .pf .is-in .pf-subject { animation: pf-subject 7s ease-in-out 1s infinite; }
+}
+@keyframes pf-subject { 0%, 12% { left: 30%; } 45%, 62% { left: 62%; } 92%, 100% { left: 30%; } }
+@keyframes pf-track { 0%, 18% { left: 22%; } 50%, 66% { left: 54%; } 96%, 100% { left: 22%; } }
+
+/* globals.css indents every li; this page lays lists out itself. Headings and links
+   take their colour from --fg/--accent (globals), so dark sections set those vars. */
+.pf li { margin-left: 0; }
+/* globals.css zeroes heading and paragraph margins outside any layer, which beats
+   Tailwind's layered mt-* utilities. revert-layer hands control back to them. */
+.pf :is(h1, h2, h3, p, ul, ol, dl) { margin: revert-layer; }
+/* landing.css places .project-visual in its own grid; here it simply fills its column. */
+.pf .project-visual { grid-area: auto; align-self: stretch; }
+.pf figcaption { text-align: left; margin: revert-layer; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf .is-in .pf-pulse { animation: pf-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes pf-pulse { 0%, 100% { box-shadow: 0 0 0 0 #7ee0a8aa; } 50% { box-shadow: 0 0 0 5px #7ee0a800; } }
+
+/* The global header shrinks 3.5rem -> 3rem once scrolled. It sits in flow here, so the
+   shrink shifts the page under the scroll threshold and the header flickers. Hold it
+   steady: one height, one background, only the border fades in. */
+body:has(.pf) .site-header { background: var(--bg); }
+body:has(.pf) .site-header .site-header-inner { height: 3.5rem; transition: none; }
+body:has(.pf) .site-header--scrolled { border-bottom-color: var(--border); }
+
+/* Harness graph: edges carry a slow flow; loops run in amber. */
+.pf .pf-flow { stroke-dasharray: 5 5; }
+.pf .pf-loop { stroke-dasharray: 6 5; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf .is-in .pf-flow { animation: pf-dash 1.6s linear infinite; }
+  .pf .is-in .pf-loop { animation: pf-dash 1.1s linear infinite; }
+}
+@keyframes pf-dash { to { stroke-dashoffset: -20; } }
+
+/* Reframe: the phone pans across the same scene in step with the crop window.
+   The scene is 1/0.316 phone-widths wide, so translating it by the crop's left % keeps them aligned. */
+@media (prefers-reduced-motion: no-preference) {
+  .pf .is-in .pf-pan { animation: pf-pan 7s ease-in-out 1s infinite; }
+  .pf .is-in .pf-ball { animation: pf-ball 7s ease-in-out 1s infinite; }
+}
+.pf .pf-pan { transform: translateX(-22%); }
+@keyframes pf-pan { 0%, 18% { transform: translateX(-22%); } 50%, 66% { transform: translateX(-54%); } 96%, 100% { transform: translateX(-22%); } }
+@keyframes pf-ball { 0%, 20% { left: 66%; bottom: 36%; } 45% { left: 50%; bottom: 52%; } 60%, 100% { left: 30%; bottom: 70%; opacity: 0; } }
