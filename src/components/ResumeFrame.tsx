@@ -16,10 +16,14 @@ export function ResumeFrame({ html }: { html: string }) {
     let ro: ResizeObserver | undefined;
     const fit = () => {
       const doc = frame.contentDocument;
-      if (!doc?.documentElement) return;
-      setHeight(doc.documentElement.scrollHeight);
+      if (!doc?.body) return;
+      // The page scrolls, never the frame: no second scrollbar.
+      doc.documentElement.style.overflow = 'hidden';
+      doc.body.style.overflow = 'hidden';
+      const measure = () => setHeight(Math.ceil(doc.body.getBoundingClientRect().height + parseFloat(getComputedStyle(doc.body).marginTop) + parseFloat(getComputedStyle(doc.body).marginBottom)) + 2);
+      measure();
       ro?.disconnect();
-      ro = new ResizeObserver(() => setHeight(doc.documentElement.scrollHeight));
+      ro = new ResizeObserver(measure);
       ro.observe(doc.body);
     };
     frame.addEventListener('load', fit);
@@ -32,6 +36,7 @@ export function ResumeFrame({ html }: { html: string }) {
       ref={ref}
       title="Sagar Sarkale résumé"
       srcDoc={html}
+      scrolling="no"
       style={{ height }}
       className="block w-full rounded-lg border border-[var(--code-border)] bg-white"
     />
