@@ -6,7 +6,7 @@ import { ProjectVisual } from '@/components/ProjectVisual';
 
 const frame = 'overflow-hidden rounded-[14px] bg-[#0a1424] font-mono text-[#c8d3e2] shadow-[0_40px_80px_-30px_#000a,0_0_0_1px_#ffffff14]';
 const chip = 'rounded-lg bg-[#8fb8f012] shadow-[inset_0_0_0_1px_#8fb8f030]';
-const caption = 'border-t border-white/10 px-5 py-4 text-left text-xs leading-relaxed text-[#9aa8bb]';
+const caption = 'border-t border-white/10 px-5 py-4 text-left text-[0.8rem] leading-relaxed text-[#c9d6e6]';
 
 function Bar({ label }: { label: string }) {
   return (

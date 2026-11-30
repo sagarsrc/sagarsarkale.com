@@ -43,7 +43,9 @@ main > div:has(> .pf) { max-width: none; padding: 0; }
 .pf :is(h1, h2, h3, p, ul, ol, dl) { margin: revert-layer; }
 /* landing.css places .project-visual in its own grid; here it simply fills its column. */
 .pf .project-visual { grid-area: auto; align-self: stretch; }
+/* globals.css styles every figcaption (colour, size) outside any layer; hand those back to Tailwind. */
 .pf figcaption { text-align: left; margin: revert-layer; }
+.pf figure:not(.pv-tok) > figcaption { color: revert-layer; font-size: revert-layer; }
 @media (prefers-reduced-motion: no-preference) {
   .pf .is-in .pf-pulse { animation: pf-pulse 2.4s ease-in-out infinite; }
 }
