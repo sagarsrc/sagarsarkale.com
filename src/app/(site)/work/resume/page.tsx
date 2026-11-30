@@ -12,7 +12,8 @@ const RESUME_URL = 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/resume/s
 const BUILD_STAMP = Date.now();
 
 export default async function ResumePage() {
-  const html = await fetch(`${RESUME_URL}?build=${BUILD_STAMP}`, { cache: 'force-cache' }).then((r) => {
+  // Dev re-fetches every request so a new upload shows immediately; the static build fetches once.
+  const html = await fetch(`${RESUME_URL}?build=${BUILD_STAMP}`, { cache: process.env.NODE_ENV === 'development' ? 'no-store' : 'force-cache' }).then((r) => {
     if (!r.ok) throw new Error(`resume fetch failed: ${r.status}`);
     return r.text();
   });
