@@ -1,14 +1,17 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 const tabs = [
   { key: 'experience', label: 'experience', href: '/work' },
   { key: 'resume', label: 'resume', href: '/work/resume' },
 ] as const;
 
-/** Tab strip shared by /work and /work/resume: a full-width rule with an underlined active tab. */
-export function WorkTabs({ active }: { active: (typeof tabs)[number]['key'] }) {
+/** Tab strip shared by /work and /work/resume: a full-width rule with an underlined active tab,
+ *  and an optional action (e.g. download) on the right, above the rule. */
+export function WorkTabs({ active, action }: { active: (typeof tabs)[number]['key']; action?: ReactNode }) {
   return (
-    <nav aria-label="Work views" className="mb-8 mt-5 flex gap-7 border-b border-[var(--code-border)]">
+    <div className="mb-8 mt-5 flex items-end justify-between gap-4 border-b border-[var(--code-border)]">
+    <nav aria-label="Work views" className="flex gap-7">
       {tabs.map((t) => {
         const on = t.key === active;
         return (
@@ -25,5 +28,7 @@ export function WorkTabs({ active }: { active: (typeof tabs)[number]['key'] }) {
         );
       })}
     </nav>
+    {action}
+    </div>
   );
 }

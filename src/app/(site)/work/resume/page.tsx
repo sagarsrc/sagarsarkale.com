@@ -1,5 +1,5 @@
 import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { ResumeFrame } from '@/components/ResumeFrame';
+import { DownloadResumeButton, ResumeFrame } from '@/components/ResumeFrame';
 import { WorkTabs } from '@/components/WorkTabs';
 
 export const metadata = {
@@ -26,7 +26,7 @@ export default async function ResumePage() {
       <p className="text-[var(--fg-secondary)] text-sm mb-6">
         what i&apos;ve built, where, and why.
       </p>
-      <WorkTabs active="resume" />
+      <WorkTabs active="resume" action={<DownloadResumeButton />} />
       {/* The résumé is laid out for A4 width (~800px); let it break out of the 3xl column on desktop. */}
       <div className="relative left-1/2 w-[min(860px,calc(100vw-2.5rem))] -translate-x-1/2">
         <ResumeFrame html={html} />
