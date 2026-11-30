@@ -63,7 +63,15 @@ export function Header() {
       <header className={`site-header sticky top-0 z-50 ${scrolled ? 'site-header--scrolled' : ''} ${intro && !menuOpen ? 'site-header--intro' : ''}`}>
         <div className="site-header-inner mx-auto max-w-3xl px-5 flex justify-between items-center gap-4">
           <div className="text-[0.8125rem] font-semibold lowercase tracking-tight shrink-0 pb-0.5">
-            <Link href="/">sagar sarkale</Link>
+            <Link
+              href="/"
+              // Already home: a same-route Link does nothing, so take the visitor back to the top.
+              onClick={(e) => {
+                if (pathname === '/') { e.preventDefault(); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+              }}
+            >
+              sagar sarkale
+            </Link>
           </div>
 
           {/* Desktop */}
