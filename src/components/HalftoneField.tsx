@@ -27,6 +27,8 @@ interface Config {
   cellNarrow: number;
   travel?: boolean;
   spray: number;
+  /** Fade sampled tone to zero over this v range, to keep a region clear of ink. */
+  fadeBottom?: [number, number];
 }
 
 const BANDS = '/indigo-bands.png';
@@ -52,6 +54,9 @@ const VARIANTS: Record<Variant, Config> = {
     cell: 6.5,
     cellNarrow: 5.5,
     spray: 14,
+    // The wave body fills the lower half of the band map; the closing card
+    // keeps only the crest, the rest fades out so the card ends in calm water.
+    fadeBottom: [0.52, 0.8],
   },
 };
 
@@ -276,7 +281,13 @@ export function HalftoneField({ variant, className }: { variant: Variant; classN
           const x = w / 2 + ca * gx - sa * gy;
           const y = h / 2 + sa * gx + ca * gy;
           if (x < -cell || y < -cell || x > w + cell || y > h + cell) continue;
-          const tone = sample((x - offX) / side, (y - offY) / side);
+          const u = (x - offX) / side;
+          const v = (y - offY) / side;
+          let tone = sample(u, v);
+          if (tone > 0 && cfg.fadeBottom) {
+            const [f0, f1] = cfg.fadeBottom;
+            tone *= 1 - Math.min(1, Math.max(0, (v - f0) / (f1 - f0)));
+          }
           if (tone < 0.04) continue;
           pos.push(x, y);
           st.push(cell * 0.5 * Math.sqrt(tone) * 1.38, tone, Math.random());
