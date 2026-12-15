@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Maximize, Minus, Plus, X } from 'lucide-react';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
@@ -10,6 +11,8 @@ export function DiagramZoom() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const galleryItemsRef = useRef<HTMLElement[]>([]);
+  const fitPreviewRef = useRef<() => void>(() => undefined);
+  const zoomRef = useRef(MIN_ZOOM);
   const openVisualRef = useRef<(visual: HTMLElement) => void>(() => undefined);
   const panRef = useRef<{ pointerId: number; x: number; y: number; left: number; top: number } | null>(null);
   const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -21,6 +24,30 @@ export function DiagramZoom() {
     const galleryItems = Array.from(document.querySelectorAll<HTMLElement>('.phone-gallery-item'));
     galleryItemsRef.current = galleryItems;
 
+    // Size against the actual preview viewport, including short landscape windows.
+    const fitPreview = () => {
+      const stage = stageRef.current;
+      const preview = stage?.querySelector<SVGSVGElement | HTMLImageElement>('.diagram-zoom-media');
+      const canvas = stage?.firstElementChild as HTMLElement | null;
+      if (!stage || !preview || !canvas || !dialogRef.current?.open) return;
+      const style = getComputedStyle(stage);
+      const width = Math.max(1, stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+      const height = Math.max(1, stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+      const naturalWidth = preview instanceof HTMLImageElement ? preview.naturalWidth : preview.viewBox.baseVal.width;
+      const naturalHeight = preview instanceof HTMLImageElement ? preview.naturalHeight : preview.viewBox.baseVal.height;
+      if (!naturalWidth || !naturalHeight) return;
+      const scale = Math.min(width / naturalWidth, height / naturalHeight) * zoomRef.current;
+      const mediaWidth = naturalWidth * scale;
+      const mediaHeight = naturalHeight * scale;
+      preview.style.setProperty('width', `${mediaWidth}px`, 'important');
+      preview.style.setProperty('height', `${mediaHeight}px`, 'important');
+      canvas.style.width = `${Math.max(width, mediaWidth)}px`;
+      canvas.style.height = `${Math.max(height, mediaHeight)}px`;
+    };
+    fitPreviewRef.current = fitPreview;
+    const observer = new ResizeObserver(fitPreview);
+    if (stageRef.current) observer.observe(stageRef.current);
+
     const openDiagram = (diagram: HTMLElement) => {
       const dialog = dialogRef.current;
       const stage = stageRef.current;
@@ -31,17 +58,29 @@ export function DiagramZoom() {
       preview.classList.add('diagram-zoom-media');
       preview.removeAttribute('width');
       preview.removeAttribute('height');
-      if (preview instanceof HTMLImageElement) preview.draggable = false;
+      if (preview instanceof HTMLImageElement) {
+        preview.draggable = false;
+        preview.loading = 'eager';
+        preview.addEventListener('load', fitPreview, { once: true });
+      }
       const caption = diagram.querySelector('figcaption, .phone-gallery-item-caption')?.textContent?.trim();
-      const alt = media instanceof HTMLImageElement ? media.alt : '';
-      const shortCaption = caption?.split('.')[0];
-      setTitle(shortCaption || alt || 'Diagram preview');
+      let heading = diagram.previousElementSibling;
+      while (heading && !heading.matches('h1, h2, h3, h4') && !/^Figure \d+:/i.test(heading.textContent?.trim() || '')) {
+        heading = heading.previousElementSibling;
+      }
+      setTitle(heading?.textContent?.trim() || caption?.split(/[.:]/)[0] || 'Image preview');
       const index = galleryItems.indexOf(diagram);
       setGalleryIndex(index >= 0 ? index : null);
-      stage.replaceChildren(preview);
-      stage.scrollTo({ top: 0, left: 0 });
+      const canvas = document.createElement('div');
+      canvas.className = 'diagram-zoom-canvas';
+      canvas.append(preview);
+      stage.replaceChildren(canvas);
+      zoomRef.current = MIN_ZOOM;
+      stage.dataset.zoomed = 'false';
       setZoom(MIN_ZOOM);
       if (!dialog.open) dialog.showModal();
+      fitPreview();
+      stage.scrollTo({ top: 0, left: 0 });
     };
     openVisualRef.current = openDiagram;
 
@@ -72,6 +111,8 @@ export function DiagramZoom() {
 
     return () => {
       cleanups.forEach((cleanup) => cleanup());
+      observer.disconnect();
+      fitPreviewRef.current = () => undefined;
       galleryItemsRef.current = [];
       openVisualRef.current = () => undefined;
     };
@@ -80,8 +121,9 @@ export function DiagramZoom() {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    stage.style.setProperty('--diagram-zoom', String(zoom));
+    zoomRef.current = zoom;
     stage.dataset.zoomed = zoom > MIN_ZOOM ? 'true' : 'false';
+    fitPreviewRef.current();
     requestAnimationFrame(() => {
       if (zoom === MIN_ZOOM) {
         stage.scrollTo({ top: 0, left: 0 });
@@ -109,6 +151,18 @@ export function DiagramZoom() {
         if (event.target === event.currentTarget) close();
       }}
       onKeyDown={(event) => {
+        if (event.key === '+' || event.key === '=') {
+          event.preventDefault();
+          setZoom((value) => Math.min(MAX_ZOOM, value + ZOOM_STEP));
+        }
+        if (event.key === '-') {
+          event.preventDefault();
+          setZoom((value) => Math.max(MIN_ZOOM, value - ZOOM_STEP));
+        }
+        if (event.key === '0') {
+          event.preventDefault();
+          setZoom(MIN_ZOOM);
+        }
         if (galleryIndex === null) return;
         if (event.key === 'ArrowLeft' && galleryIndex > 0) {
           event.preventDefault();
@@ -137,7 +191,7 @@ export function DiagramZoom() {
                 disabled={galleryIndex <= 0}
                 aria-label="Previous image"
               >
-                ←
+                <ArrowLeft size={18} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -145,7 +199,7 @@ export function DiagramZoom() {
                 disabled={galleryIndex >= galleryItemsRef.current.length - 1}
                 aria-label="Next image"
               >
-                →
+                <ArrowRight size={18} aria-hidden="true" />
               </button>
             </>
           )}
@@ -155,7 +209,7 @@ export function DiagramZoom() {
             disabled={zoom <= MIN_ZOOM}
             aria-label="Zoom out"
           >
-            −
+            <Minus size={18} aria-hidden="true" />
           </button>
           <span aria-live="polite">{Math.round(zoom * 100)}%</span>
           <button
@@ -164,9 +218,12 @@ export function DiagramZoom() {
             disabled={zoom >= MAX_ZOOM}
             aria-label="Zoom in"
           >
-            +
+            <Plus size={18} aria-hidden="true" />
           </button>
-          <button type="button" onClick={close} aria-label="Close diagram preview">×</button>
+          <button type="button" onClick={() => setZoom(MIN_ZOOM)} disabled={zoom === MIN_ZOOM} aria-label="Fit image to window" title="Fit image to window">
+            <Maximize size={18} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={close} aria-label="Close diagram preview" title="Close (Esc)"><X size={18} aria-hidden="true" /></button>
         </div>
       </div>
       <div

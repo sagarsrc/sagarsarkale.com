@@ -679,8 +679,8 @@ blockquote p { margin: 0.5rem 0; }
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -695,8 +695,8 @@ blockquote p { margin: 0.5rem 0; }
 
 .diagram-zoom-actions button {
   display: inline-flex;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   align-items: center;
   justify-content: center;
   color: var(--fg);
@@ -727,12 +727,8 @@ blockquote p { margin: 0.5rem 0; }
 }
 
 .diagram-zoom-stage {
-  --diagram-zoom: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-  place-items: center;
   overflow: auto;
   padding: clamp(1rem, 3vw, 2rem);
   background: var(--surface);
@@ -740,19 +736,21 @@ blockquote p { margin: 0.5rem 0; }
   scrollbar-width: thin;
 }
 
+.diagram-zoom-canvas {
+  display: grid;
+  place-items: center;
+}
+
 .diagram-zoom-stage .diagram-zoom-media {
   display: block;
-  width: auto !important;
-  max-width: 100% !important;
-  max-height: calc(min(88vh, 52rem) - 8.5rem) !important;
-  height: auto !important;
-  margin: auto;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0;
   object-fit: contain;
   user-select: none;
 }
 
 .diagram-zoom-stage[data-zoomed="true"] {
-  display: block;
   cursor: grab;
   touch-action: none;
 }
@@ -761,28 +759,29 @@ blockquote p { margin: 0.5rem 0; }
   cursor: grabbing;
 }
 
-.diagram-zoom-stage[data-zoomed="true"] .diagram-zoom-media {
-  width: calc(var(--diagram-zoom) * 100%) !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 auto;
-}
-
 @media (width < 40rem) {
   .diagram-zoom-dialog {
     width: calc(100vw - 1rem);
     height: calc(100dvh - 1rem);
   }
 
-  .diagram-zoom-title { display: none; }
-  .diagram-zoom-toolbar { justify-content: flex-end; }
+  .diagram-zoom-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .diagram-zoom-title {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+  .diagram-zoom-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    margin-left: auto;
+    gap: 0.25rem;
+  }
   .diagram-zoom-stage { padding: 0.75rem; }
-  .diagram-zoom-stage .diagram-zoom-media {
-    max-height: calc(100dvh - 6.5rem) !important;
-  }
-  .diagram-zoom-stage[data-zoomed="true"] .diagram-zoom-media {
-    max-height: none !important;
-  }
 }
 
 /* =========================================================
