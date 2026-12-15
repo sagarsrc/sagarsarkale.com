@@ -7,7 +7,7 @@ description: "How to train and evaluate System One decision models, why confiden
 toc: true
 readTime: true
 autonumber: true
-math: false
+math: true
 tags: ["DeepDive", "LLM", "GenAI"]
 showTags: true
 hideBackToTop: false
@@ -30,11 +30,14 @@ Zero-shot readout is the baseline. To improve it, the published recipe adds two 
 
 First, a small learned correction on top of the frozen letter rows:
 
-```
-z[j] = W0[j] · h + A[j] · std(h) + b[j]
-```
+$$
+\begin{aligned}
+z_j &= W_{0,j} \cdot h \\
+&\quad + A_j \cdot \operatorname{std}(h) + b_j
+\end{aligned}
+$$
 
-`A` is a 16×d matrix, initialised to zero, and `h` is standardised with training-set statistics. Because `A` starts at zero, training begins exactly at the zero-shot readout and can only move away from it if the data says so. If your backbone applies logit soft-capping, as Gemma does, preserve that inside the head, or your probabilities will not match the model's own arithmetic.
+$A$ is a $16 \times d$ matrix, initialised to zero, and $h$ is standardised with training-set statistics. Because $A$ starts at zero, training begins exactly at the zero-shot readout and can only move away from it if the data says so. If your backbone applies logit soft-capping, as Gemma does, preserve that inside the head, or your probabilities will not match the model's own arithmetic.
 
 Second, LoRA on the attention and MLP projections, rank 32, trained jointly with the head. Merge the adapter back afterwards and inference is still one readout.
 
@@ -78,13 +81,13 @@ The other three questions are three more rows with the same `state` and a differ
 
 **The pool.** The reference recipe used about 418k questions: a large public decision mixture, four soft-label human-annotation datasets, and about 50k teacher-labelled synthetic business documents. Options per row are capped at 16, matching the readout.
 
-**The run.** LoRA rank 32 on all attention and MLP projections, AdamW, learning rate around 1e-4 at 4B scale, warmup-then-decay, about 65k padded tokens per step, 400 steps. Roughly 76k questions, or 18% of the pool. Cost: **78 minutes on 4×H200 for the 31B run, about 23 minutes for the 4B run.** Five GPU-hours for a result that beat the closed reference model by 4.4 points.
+**The run.** LoRA rank 32 on all attention and MLP projections, AdamW, learning rate around $10^{-4}$ at 4B scale, warmup-then-decay, about 65k padded tokens per step, 400 steps. Roughly 76k questions, or 18% of the pool. Cost: **78 minutes on 4×H200 for the 31B run, about 23 minutes for the 4B run.** Five GPU-hours for a result that beat the closed reference model by 4.4 points.
 
 That number is the reason this field moved quickly. The training run is not the barrier. The data and the evaluation are.
 
 **The one detail people skip.** Shuffle the option order in every training example. Without it, order sensitivity is worse. With it, a 4B model still changes its answer on roughly 6% of questions when you reverse the options.
 
-**The calibration step, and why it is plural.** Fit a temperature per question type by NLL on held-out questions, then clamp to `T ≥ 1` so the model never becomes sharper than raw. The reference serving rule stores three temperatures, one each for choice, yes/no, and score, plus an edge value for the yes/no case. That is not fussiness. Question 2 is a binary threshold decision and question 3 is an ordered distribution; one shared temperature would fit neither. The reference run needed temperatures around 6–7 on a 31B backbone, which tells you how overconfident the raw readout is. Yes, that is a large correction. No, you cannot skip it.
+**The calibration step, and why it is plural.** Fit a temperature per question type by NLL on held-out questions, then clamp to $T \geq 1$ so the model never becomes sharper than raw. The reference serving rule stores three temperatures, one each for choice, yes/no, and score, plus an edge value for the yes/no case. That is not fussiness. Question 2 is a binary threshold decision and question 3 is an ordered distribution; one shared temperature would fit neither. The reference run needed temperatures around 6–7 on a 31B backbone, which tells you how overconfident the raw readout is. Yes, that is a large correction. No, you cannot skip it.
 
 # The objective decides calibration
 
@@ -136,7 +139,7 @@ The missing row matters more than it looks. The architecture recommendation ever
 | Low ECE means the confidence is useful | ECE and error ranking are different measurements. Report both |
 | A score distribution is a number | You can threshold it or report its expectation, and those are different products |
 | Option order is irrelevant | Published flip rates for Jev range 5.8–20% across audits; ~6% survives shuffle-trained LoRA; tree attention removes the sensitivity at about a 1.1-point accuracy cost |
-| Probabilities obey probability | Complement identity `P(X) + P(¬X) = 1` is violated by 0.064 in one Jev measurement, and three single-label probabilities summed to 1.14. A uniform reference model scores 89.4 on a metamorphic coherence test, above every real model measured |
+| Probabilities obey probability | Complement identity $P(X) + P(\neg X) = 1$ is violated by 0.064 in one Jev measurement, and three single-label probabilities summed to 1.14. A uniform reference model scores 89.4 on a metamorphic coherence test, above every real model measured |
 | Confidence is portable | Three serving stacks compute `confidence` with three different formulas. Recompute it from the probability map if you compare across runtimes |
 | Downloadable means open source | Licences differ by size and version. One family is permissive at 31B and 4B, non-commercial at 27B and 12B. Read the weight licence, not the base licence |
 | It reasons | One pass weighs declared options. It does not think. If the answer needs computation, you want a different tool |
@@ -167,7 +170,7 @@ One trap worth carrying with you: version drift. Jev 1.13.0 scored Capability 77
 
 # Where the bill actually lands
 
-Jev bills $0.042 per million input tokens and nothing per output token, which looks unbeatable until you count what a request actually contains.
+Jev bills \$0.042 per million input tokens and nothing per output token, which looks unbeatable until you count what a request actually contains.
 
 A decision request bills the state, the question, **and every option** as input. Ticket 4471 has one short state and four questions. Question 1 alone carries 77 option descriptions. At four options this is nothing; at 77 options you are paying for the whole list on every call, and in a request with several questions the state is billed once but each option list is billed too.
 
@@ -197,7 +200,7 @@ Read the table as a spread of regimes, not as a ranking. Retrieval and labelled 
 
 **Three things bound what you get.** The first is retriever recall: if the correct intent is not in the top 16, the decision stage cannot recover it, and everything downstream is capped there. The second is base rate: an intent that appears twice a month behaves differently under a threshold than one that appears hourly, and no model in this ledger ships a base-rate correction. The third is your labelled data, because every number above the 80s came from a setup that had some.
 
-**Latency and cost are the well-measured part.** Jev quotes 70–500 ms per request. A self-hosted 4B decision pass measured 46.5 ms at full depth, single request, on a 4B backbone, and 34.7 ms with an early exit. Published estimates put self-hosting a 4B near $0.005 per thousand decisions against roughly $0.032 for a hosted API, both before you count option-list tokens. Those are estimates from other people's runs and other people's prices, so treat them as an order of magnitude.
+**Latency and cost are the well-measured part.** Jev quotes 70–500 ms per request. A self-hosted 4B decision pass measured 46.5 ms at full depth, single request, on a 4B backbone, and 34.7 ms with an early exit. Published estimates put self-hosting a 4B near \$0.005 per thousand decisions against roughly \$0.032 for a hosted API, both before you count option-list tokens. Those are estimates from other people's runs and other people's prices, so treat them as an order of magnitude.
 
 **What stays unknown for Ticket 4471.** Question 4, the bounding box, exists only behind a hosted API and is marked beta. If that question is in your product, you are not self-hosting this workflow today.
 

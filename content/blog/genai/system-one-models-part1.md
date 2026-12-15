@@ -7,7 +7,7 @@ description: "The architecture of System One decision models: typed requests, sh
 toc: true
 readTime: true
 autonumber: true
-math: false
+math: true
 tags: ["DeepDive", "LLM", "GenAI"]
 showTags: true
 hideBackToTop: false
@@ -21,7 +21,7 @@ So let me state the whole thing before explaining it.
 
 The famous implementation is Jev, released by TypeSafe AI in September 2026. The shape is no longer unusual. By December 2026 a sweep of vendor documentation, model hubs, and two benchmark boards counted 71–72 closed or hosted decision products, 312 measured self-hosted rows, and 74 open projects. Those three counts measure different things and do not add up. Almost all of them share the same interface. The interesting differences sit one level below it.
 
-A decision is a readout. A generation is a loop with a stop condition. Remove the loop and two numbers move: latency, where Jev reports 70–500 ms per request, and price, where it bills $0.042 per million input tokens and nothing per output token.
+A decision is a readout. A generation is a loop with a stop condition. Remove the loop and two numbers move: latency, where Jev reports 70–500 ms per request, and price, where it bills \$0.042 per million input tokens and nothing per output token.
 
 This part is the architecture: the interface, the request shape, the three families, the readout, and the option-count wall. Part 2 covers training, calibration, and what the published numbers are worth. One real ticket runs through both, because the thing most explainers get wrong is not the mechanism: it is that a single state usually needs several different kinds of answer.
 
@@ -93,7 +93,7 @@ Everyone in this field is solving the same problem: turn a language model into s
 | Family | Mechanism | Strength | Weakness |
 |---|---|---|---|
 | Language-probability readout | Restrict the last-position distribution to the tokens that represent the options: letters `A`–`P`, or numbered `[1]`…`[K]` | Zero or few new parameters; arbitrary option descriptions; multimodal variants work | Single-letter form caps at 16 options; numbered form needs care to stay prefix-free; inherits LM-head bias |
-| Candidate-based scoring | Score each candidate in its own block, or with a learned similarity head | Structural order invariance; arbitrary K; encoder speed | Options cannot see each other, which costs accuracy on comparative questions, plus K× prefill unless batched |
+| Candidate-based scoring | Score each candidate in its own block, or with a learned similarity head | Structural order invariance; arbitrary $K$; encoder speed | Options cannot see each other, which costs accuracy on comparative questions, plus $K$ times the prefill compute unless batched |
 | Decision-native | A purpose-built model with a decision head trained end to end | 15–40 ms, CPU or edge, INT8 | Collapses at high option counts unless trained in-domain; needs labels |
 
 **Figure 3: where the comparison happens**
@@ -112,23 +112,27 @@ Start with question 1 of the ticket: choose among 16 candidate queues labelled `
 
 **Step 1. Format the prompt.** State, question, then options with letter labels. Standard chat template, thinking disabled. Nothing exotic.
 
-**Step 2. Run one forward pass** over that prompt, and take the final hidden state `h` at the last position, the same vector a language model would use to predict the next token.
+**Step 2. Run one forward pass** over that prompt, and take the final hidden state $h$ at the last position, the same vector a language model would use to predict the next token.
 
-**Step 3. Take the rows of the output matrix that correspond to the answer letters.** The LM head is a matrix that maps `h` to one logit per vocabulary token. Sixteen of those rows belong to `A` through `P`. Extract only those:
+**Step 3. Take the rows of the output matrix that correspond to the answer letters.** The LM head is a matrix that maps $h$ to one logit per vocabulary token. Sixteen of those rows belong to `A` through `P`. Extract only those:
 
-```
-z[j] = W0[j] · h        for j in A..P      (W0 is the letter rows of the LM head)
-```
+$$
+z_j = W_{0,j} \cdot h, \qquad j \in \{\mathrm{A}, \ldots, \mathrm{P}\}
+$$
 
-So `z` is not a new quantity. It is a slice of a computation the model was already doing.
+Here $W_0$ contains the letter rows of the LM head.
+
+So $z$ is not a new quantity. It is a slice of a computation the model was already doing.
 
 **Step 4. Softmax over the real options only.** If you asked for 12 candidates but labelled 16 slots, softmax over the 12 that exist and ignore the rest.
 
 **Step 5. Apply a temperature**, fit per question type on held-out data:
 
-```
-p[j] = softmax(z[j] / T)
-```
+$$
+p_j = \frac{\exp(z_j / T)}{\sum_{k \in \mathcal{O}} \exp(z_k / T)}
+$$
+
+Here $\mathcal{O}$ is the set of real options, and $T$ is the fitted temperature.
 
 **Figure 4: the readout, one tensor at a time**
 
@@ -173,11 +177,11 @@ Question 1 of the ticket has 77 options, so it hits the wall immediately. There 
 
 **Letter pairs.** Use `A`–`Z`, then ordered pairs like `AA`, `AB`, up to 255. Cheap, still one token per option, still one readout. One shipped runtime exposes a 255-code readout this way.
 
-**Numbered identifiers.** Label options `[1]` … `[K]` and read the distribution after the prefix `Best answer: [`. The closing bracket makes the suffixes prefix-free: `1]` is not a prefix of `12]`, so any K works. A trie over the candidate suffixes lets you score all of them after a single prefill plus a few short steps. Published numbers at 4B on full Banking77, the 77-intent version of exactly this problem: **69.0% zero-shot, 75.4% after LoRA**.
+**Numbered identifiers.** Label options `[1]` … `[K]` and read the distribution after the prefix `Best answer: [`. The closing bracket makes the suffixes prefix-free: `1]` is not a prefix of `12]`, so any $K$ works. A trie over the candidate suffixes lets you score all of them after a single prefill plus a few short steps. Published numbers at 4B on full Banking77, the 77-intent version of exactly this problem: **69.0% zero-shot, 75.4% after LoRA**.
 
 **Grouped tournament.** Score groups of 16, then run a final round between group winners. That is what one published serving implementation does for up to 256 options, and the same paper says it has **not been evaluated systematically**. Treat it as an unevaluated mode, not a solution.
 
-**Retrieval.** Shrink K before you decide. A retriever narrows 77 options to 12–16 candidates, and the letter readout scores those in one pass. The strongest published number for full Banking77 comes from this direction: **92.40%** with retrieved labelled examples in context, against **79.22%** with definitions only. That result is not zero-shot and it is the author's own run, so read it as an upper bound with its conditions attached.
+**Retrieval.** Shrink $K$ before you decide. A retriever narrows 77 options to 12–16 candidates, and the letter readout scores those in one pass. The strongest published number for full Banking77 comes from this direction: **92.40%** with retrieved labelled examples in context, against **79.22%** with definitions only. That result is not zero-shot and it is the author's own run, so read it as an upper bound with its conditions attached.
 
 **Figure 7: four ways past 16, and one that was never evaluated**
 
