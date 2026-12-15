@@ -43,34 +43,7 @@ That one ticket is a normal piece of support work. It is also four separate deci
 
 **Figure 1: one ticket, four answer shapes**
 
-```
-+----------------------------------------------------+
-| TICKET #4471                                       |
-| Order #4471 was supposed to arrive Tuesday.        |
-| Tracking says delivered, but nothing came.         |
-| I paid for express shipping. I want my money       |
-| back.                            [ tracking.png ]  |
-+----------------------------------------------------+
-                          |
-                          v
-+----------------------------------------------------+
-| 1  choice   which of 77 queues                     |
-|      |.|.|.|.|.|.|.|(refund_request)|.|.|          |
-+----------------------------------------------------+
-| 2  noul     is the customer asking for a refund?   |
-|             0.81  [==========-------]              |
-+----------------------------------------------------+
-| 3  score    urgency 1..5                           |
-|     .02   .05   .18   .45   .30                    |
-+----------------------------------------------------+
-| 4  box      tracking number in the screenshot      |
-|     +--------+                                     |
-|     |  [#]   |                                     |
-|     +--------+                                     |
-+----------------------------------------------------+
-```
-
-*One ticket. Four questions. Three of these answers are a distribution over declared options, and one is not.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f1-one-ticket-four-answers.svg" alt="Ticket #4471 (order said delivered, nothing came, customer wants money back, tracking.png attached) leads to four panels. 1 choice: 77 small queue bars with one tall bar, refund_request. 2 noul: a bar filled to 0.81 on a 0 to 1 scale. 3 score: urgency bars 1 to 5 at .02, .05, .18, .45, .30. 4 box: a dashed box drawn around the tracking number in the screenshot." caption="One ticket, four questions: a distribution over 77 queues, a yes/no probability (0.81), a distribution over urgency levels 1 to 5, and a box, the one answer that is not a distribution. Queue bar heights are illustrative.">}}
 
 Three of those four types are in the open-source recipes. The fourth is not, and that asymmetry is worth knowing before you design around it.
 
@@ -110,32 +83,7 @@ So the durable claim is "one call, shared state, no generated text". The number 
 
 **Figure 2: three ways to spend one call**
 
-```
-(a) joint head: everything inside one prefill
-    +------------------------------------------+
-    | state + questions 1..4 + all options     |--> 1 2 3 4 readouts
-    +------------------------------------------+
-    state billed once
-
-(b) one pass per question, cache off
-    +------------------------------------------+  <- prompt re-read each time
-    | state + options                         |
-    +------------------------------------------+
-       |--> q1 readout
-       |--> q2 readout
-       |--> q3 readout
-       |--> q4 readout
-    state billed once
-
-(c) split per question, state repeated
-    +---------+    +---------+    +---------+
-    | state   |    | state   |    | state   |
-    | + opt 1 |    | + opt 2 |    | + opt 4 |
-    +---------+    +---------+    +---------+
-    state billed four times
-```
-
-*Same call. Three ways to spend it. Only the third charges you for the email four times.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f2-one-request-not-four.svg" alt="(a) Joint head: one prompt of state plus questions 1 to 4 plus all options gives four readouts; state billed once. (b) One pass per question, cache off: one prompt of state plus options, re-read each time, branches to q1 to q4 readouts; state billed once. (c) Split per question: four prompts, each state plus one option set; state billed four times, highlighted." caption="Three ways to spend one call: a joint head or one pass per question bills the shared state once; splitting per question bills it four times.">}}
 
 # Core architecture: three families
 
@@ -149,31 +97,7 @@ Everyone in this field is solving the same problem: turn a language model into s
 
 **Figure 3: where the comparison happens**
 
-```
-A. language-probability readout
-   +--------------------------------------+
-   | A  B  C  D     options share context |
-   +--------------------------------------+
-                  |  softmax over letter slots
-                  v
-   P(A)  P(B)  P(C)  P(D)
-
-B. candidate-based scoring
-   +--------+   +--------+   +--------+
-   | opt A  |   | opt B  |   | opt D  |    no attention between blocks
-   +--------+   +--------+   +--------+
-        \           |           /
-         \          v          /
-            normalise the scores
-   P(A)  P(B)  P(C)  P(D)
-
-C. decision-native
-   [ A ][ B ][ C ][ D ]  ->  [ encoder ] --> [ decision head ] --> k scores
-                             options enter before the encoder
-                             fast, needs in-domain labels
-```
-
-*The three families differ in one thing: whether options can see each other before the score is computed.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f3-three-families.svg" alt="A, language-probability readout: options A to D in one shared context, a softmax over letter slots gives P(A) to P(D). B, candidate-based scoring: four separate blocks, opt A to opt D, with no attention between them (highlighted), feed &quot;normalise the scores&quot;, which gives P(A) to P(D). C, decision-native: A to D go into an encoder, then a decision head, then k scores; options enter before the encoder; fast, needs in-domain labels." caption="Three families: (A) options share one context and a softmax over letter slots, (B) each option scored in its own block with no attention between blocks, (C) options enter an encoder and a decision head emits k scores.">}}
 
 Jev's own architecture is undisclosed, so nobody outside TypeSafe can place it in this table with confidence. The open work converges on the first family, because it needs no new architecture and no new pretraining. That convergence is the useful fact: the capability was already inside instruction-tuned language models, and the recipe is closer to "read the right row of the output matrix" than to "build a new model class".
 
@@ -207,34 +131,7 @@ p[j] = softmax(z[j] / T)
 
 **Figure 4: the readout, one tensor at a time**
 
-```
-1  PROMPT                                      ~1500 x d
-   +--------------------------------------+
-   | state | question | options A .. P    |
-   +--------------------------------------+
-                     |
-                     v
-2  FINAL HIDDEN STATE, last position
-                                              +-------------+
-                                              |      h      |
-                                              +-------------+
-                                                    |
-                                                    v
-3  OUTPUT MATRIX  H x V   (V = whole vocabulary, only 16 rows used)
-   +======================================================+
-   | row "A"   z_A = W0[A] . h                            |
-   | row "B"   z_B = W0[B] . h                            |
-   |   ...                                                |
-   | row "P"   z_P = W0[P] . h                            |
-   +------------------------------------------------------+
-   | every other vocabulary row: ignored                  |
-   +======================================================+
-                     |
-                     v
-4  SIXTEEN LOGITS  --->  softmax(z / T)  --->  P(A) .. P(P)
-```
-
-*Nothing here is a new computation. Step 3 takes sixteen rows of a matrix the model was already multiplying.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f4-readout-pipeline.svg" alt="Step 1, a prompt of about 1500 x d made of state, question and options A to P. Step 2, the final hidden state h at the last position. Step 3, the H x V output matrix: the rows for A, B, through P (z_A = W0[A] · h and so on) are outlined, and every other vocabulary row is ignored. Step 4, sixteen logits go through softmax(z / T) to give P(A) to P(P)." caption="The readout pipeline: the prompt's final hidden state h at the last position is multiplied by only the sixteen output-matrix rows for A to P, and a softmax with temperature T turns those sixteen logits into P(A) to P(P).">}}
 
 That is the whole inference path. One pass, one softmax over a small slice, one division.
 
@@ -242,16 +139,7 @@ Why does this work at all? Because in an instruction-tuned model the next-token 
 
 **Figure 5: the mass is already there**
 
-```
-next-token distribution, instruction-tuned backbone, options A..P in the prompt
-
- +-----------------------------------------------------------------+
- | A B C D E F G H I J K L M N O P | every other vocabulary token   |
- |             0.994               |             0.006              |
- +-----------------------------------------------------------------+
-```
-
-*In an instruction-tuned model the answer letters already hold almost all of the next-token mass. Reported measurement, not a local run.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f5-mass-on-letters.svg" alt="A bar chart of next-token probability. On the left, 16 green bars for letters A to P, one tall, bracketed as holding 0.994. After an axis break, a long flat row of near-zero marks for the rest of the vocabulary, bracketed as 0.006 combined." caption="In an instruction-tuned model with options A to P in the prompt, 0.994 of the next-token probability already sits on the 16 answer letters; the rest of the vocabulary shares 0.006. Letter bar heights are illustrative.">}}
 
 That sentence is the idea. Everything after it is engineering.
 
@@ -261,18 +149,7 @@ The readout does not change between question types. What changes is how many slo
 
 **Figure 6: same readout, different slot counts**
 
-```
-choice   [A][B][C][D][E][F][G][H][I][J][K][L][ ][ ][ ][ ]    16 slots
-noul     [ yes ][  no  ]                                    2 slots
-score    [  1  ][  2  ][  3  ][  4  ][  5  ]                ordered slots
-box                  (x1,y1)
-                       +-----------+
-                       |  [ # ]    |  coordinates, not a distribution
-                       +-----------+
-                                  (x2,y2)
-```
-
-*The same readout with a different number of slots. Only the first one has an option-count problem.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f6-four-shapes.svg" alt="Four rows. choice: sixteen slots, A to L filled and four empty, labelled 16 slots (highlighted). noul: yes and no, 2 slots. score: 1 to 5, ordered slots. box: a rectangle with corners (x1,y1) and (x2,y2) around a token, labelled &quot;coordinates, not a distribution&quot;." caption="The same readout with different shapes: 16 slots for choice, 2 for yes/no, 5 ordered slots for a score; the box is coordinates, not a distribution.">}}
 
 | Question | Slots | What the distribution means |
 |---|---|---|
@@ -303,17 +180,7 @@ Question 1 of the ticket has 77 options, so it hits the wall immediately. There 
 
 **Figure 7: four ways past 16, and one that was never evaluated**
 
-```
-method           reach (options)    passes per decision   note
------------------------------------------------------------------------------
-letters A-P      16                 1                     one token each
-letter pairs     255                1                     AA, AB, ... up to IV
-numbered [1..K]  any K              1 prefill + 1-3 steps prefix-free suffixes
-retrieval        16 after narrowing 1 + retriever         capped by recall@16
-tournament       up to 256          up to 17              unevaluated
-```
-
-*The cap belongs to single-token letters. Three other routes exist, and one of them is still one pass.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/f7-past-sixteen.svg" alt="A shared scale with a wall at 16 labelled letter cap and a dashed green line at 77 labelled question 1. Four rows: letter pairs, a bar up to 255; numbered [1..K], a bar running off the scale, any K; retrieval, a green arrow narrowing 77 back to 16; tournament, a dashed outline up to 256, unevaluated." caption="Single letters stop at 16 options, but question 1 has 77. Letter pairs, numbered labels and retrieval all get past the cap; a grouped tournament reaches 256 but was never evaluated.">}}
 
 There is a cost to the isolation implied by candidate-based scoring, and it is large enough to design around. Scoring each option in its own prompt, then normalising, measured **76.2** against **81.4** for joint scoring on identical weights. Letting options see each other is worth about five points. Order-invariant encodings, which remove that comparison structurally, scored 0.6–2.4 points below the plain letter format, with the losses concentrated on questions where options must be compared.
 

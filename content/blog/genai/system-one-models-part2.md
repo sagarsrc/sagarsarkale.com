@@ -47,18 +47,7 @@ All three are one backbone family under one protocol, so read them as a ranking 
 
 **Figure 1: where the capability lives**
 
-```
-    head only                        LoRA plus frozen head
- +------------------+              +------------------+
- | backbone  FROZEN |              | backbone + LoRA  |   <- trained
- +------------------+              +------------------+
- | head      TRAINED|              | head      FROZEN |
- +------------------+              +------------------+
-        78.9                              84.9
-   about equal to zero-shot        the adaptation did the work
-```
-
-*The head adds nothing on a frozen backbone. The adaptation is where the capability was.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part2/f1-where-capability-lives.svg" alt="Two stacked-block diagrams. Left, &quot;head only&quot;: frozen backbone, trained head, score 78.9, about equal to zero-shot. Right, &quot;LoRA plus frozen head&quot;: backbone plus LoRA trained, head frozen, score 84.9, the adaptation did the work." caption="Training only the head on a frozen backbone scores 78.9, about zero-shot; LoRA on the backbone with a frozen head scores 84.9.">}}
 
 Two conclusions, both load-bearing. Prefer an instruction-tuned base: the base model still trained, so this is a strong preference rather than an impossibility, and the gap is large. And do not buy the expensive head.
 
@@ -118,23 +107,7 @@ And calibration is three problems, not one. Ticket 4471 gives one example of eac
 
 **Figure 2: one calibration number, two different problems** *(schematic, not measured)*
 
-```
-A. well scaled, no ranking power   B. badly scaled, ranking works
-
-  1.0 |        *                 1.0 |        *            
-      |      /                       |      /              
-  0.5 |    *                     0.5 |  *                  
-      |  /                           |  /                  
-  0.0 |*                         0.0 |*                    
-       0.0  0.5  1.0                  0.0  0.5  1.0        
-      ECE 0.02, AUROC 0.51           ECE 0.18, AUROC 0.88  
-      nothing to gate on             threshold is usable   
-
-   /  = perfect calibration        *  = this model, observed
-   stars on the guide: calibrated   stars below it: overconfident
-```
-
-*Panel A has the lower calibration error and the worse ranking. Panel B is worse calibrated and still usable, because its confidence separates the cases. Schematic: the point is the contrast, not the plotted points.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part2/f2-calibration-vs-ranking.svg" alt="Two schematic reliability diagrams, confidence against observed accuracy, each with a dashed diagonal for perfect calibration. In panel A, well scaled with no ranking power, the dots sit on the diagonal: ECE 0.02, AUROC 0.51, nothing to gate on. In panel B, badly scaled but ranking works, the dots sit below the diagonal (overconfident): ECE 0.18, AUROC 0.88, threshold is usable." caption="Schematic: panel A has the lower calibration error (ECE 0.02) but ranks at chance (AUROC 0.51); panel B is worse calibrated (ECE 0.18) and still usable (AUROC 0.88).">}}
 
 A near-chance model can show a low ECE. A well-scaled model can rank its own errors at chance. Report all three or you will publish a number that means nothing.
 
@@ -169,18 +142,7 @@ The missing row matters more than it looks. The architecture recommendation ever
 
 **Figure 3: the coherence floor**
 
-```
-coherence score, 0 - 100, higher is better
-
-uniform reference model|#######################################     | 89.4
-best real model        |=====================================       | 83.9
-mid real model         |===================================         | ~79
-worst real model       |=========================                   | 56.5
-                       +--------------------------------------------+
-                        0                     50                   100
-```
-
-*A model that guesses uniformly outscores every real model on this coherence test. Read coherence results as a floor, not a score.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part2/f3-coherence-floor.svg" alt="Horizontal bar chart of coherence score from 0 to 100, higher is better. Uniform reference model 89.4, best real model 83.9, mid real model about 79, worst real model 56.5." caption="A model that guesses uniformly scores 89.4 on the coherence test, above every real model (83.9, about 79, 56.5).">}}
 
 That last row of the table is the honest scope of the architecture, and it is why the category keeps being oversold in both directions. A decision model is not a small reasoner. It is a fast, calibrated multiple-choice reader over options you defined, several times over, against one reading of a state.
 
@@ -190,48 +152,13 @@ As of mid-December 2026, the public claim ledger for "beats Jev" contains 120 re
 
 **Figure 4: every claim, sorted by who measured it**
 
-```
-120 claim records over ~119 identifiers      retrieved 2026-12-13
-  |
-  +-- 104 in the audit spine
-  |     55  vendor-reported only          (the claimant ran it)
-  |     21  contradicted                  (a second board reverses it)
-  |      9  mixed / task dependent
-  |      8  unresolved                    (a claim exists, no measurement)
-  |      6  independently supported      <== the six wins
-  |      3  ties mislabelled as wins
-  |      1  class-level academic result   (not a head-to-head)
-  |      1  duplicate record
-  |   ----  sums to 104
-  |
-  +--  16 added from sibling tracks
-        12  vendor-reported or unresolved
-         2  operator board results
-         1  mixed
-         1  contradicted
-```
-
-*Every claim in the public ledger, sorted by who measured it. Six survive.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part2/f4-claim-ledger-audit.svg" alt="Tree with bar lengths for 120 claim records over about 119 identifiers, retrieved 2026-12-13. Audit spine, 104: vendor-reported only 55 (the claimant ran it), contradicted 21 (a second board reverses it), mixed or task dependent 9, unresolved 8 (a claim exists, no measurement), independently supported 6 (the six wins), ties mislabelled as wins 3, class-level academic result 1 (not a head-to-head), duplicate record 1. Sixteen added from sibling tracks: vendor-reported or unresolved 12, operator board results 2, mixed 1, contradicted 1." caption="Every claim in the public ledger, sorted by who measured it: of 104 audited claims, 6 are independently supported.">}}
 
 The most instructive single result is Clef, Cloudflare's open-weight decision model. It measured **94.20** against Jev's **80.00** macro-F1 on Banking77 in a third-party paired run. Macro-F1 averages per-class F1, so every intent counts equally instead of the common ones dominating: zero-shot, bare label list. Add five retrieved labelled examples to both requests and the gap narrows to **95.1 against 93.9**, about 1.1 points. The zero-shot win is real for that request shape. It is not a general capability claim, and it costs 6.2× Jev per message.
 
 **Figure 5: the Clef gap, two request shapes**
 
-```
-BANKING77 macro-F1, paired run, same day, same items
-
-zero-shot, bare label list
-  Clef  94.20  |#########################################| 94.20
-  Jev   80.00  |###################################  80.00
-               gap +14.2
-
-with five retrieved labelled examples
-  Clef  95.1   |##########################################| 95.1
-  Jev   93.9   |#########################################| 93.9
-               gap +1.1
-```
-
-*The same two models, the same day, two request shapes. The example set moves Jev 13 points and Clef one.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part2/f5-banking77-clef-vs-jev.svg" alt="Grouped bar chart of BANKING77 macro-F1 on a 0 to 100 axis from a paired run on the same day and the same items. Zero-shot with a bare label list: Clef 94.20, Jev 80.00, gap +14.2. With five retrieved labelled examples: Clef 95.1, Jev 93.9, gap +1.1." caption="BANKING77 macro-F1: zero-shot, Clef leads Jev 94.20 to 80.00; with five retrieved examples Jev rises to 93.9 against Clef's 95.1.">}}
 
 What Jev still leads on is the thing most vendors do not publish: **ranking its own errors by stated confidence**, with AUROC around 0.85–0.86 against 0.56–0.52 for GLiDE on the same comparison. Accuracy at 27–31B is commoditised. Calibration under perturbation, option-count handling, and cost per correct decision are not.
 
@@ -247,20 +174,7 @@ Cheap per token does not mean cheap per decision, and the gap grows with option 
 
 **Figure 6: where the tokens go**
 
-```
-   one generation call            one decision request
-                                  (4 questions, 77 options)
- +---------------------+     +---------------------------------+
- | state               |     | state       (billed once)       |
- |                     |     |                                 |
- | output tokens       |     | 4 option lists (billed each)    |
- | (the loop)          |     | output tokens: none             |
- +---------------------+     +---------------------------------+
-
-   illustrative arithmetic from public prices, not a benchmark
-```
-
-*Illustrative arithmetic from public prices, not a measured benchmark. The option lists are the part a per-token comparison hides.*
+{{<diagram src="https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part2/f6-where-the-bill-lands.svg" alt="Two panels. A, one decision request: an input strip of state (billed once), a long green block for question 1 with 77 dividers, and small blocks for questions 2 to 4; output is a dashed empty box, none billed, $0. B, one generation call to a general LLM: input of state plus prompt, then a long dark output strip of many tokens labelled output tokens, one at a time (the loop): all billed." caption="Top: one decision request for ticket #4471 bills only input; question 1's 77 option descriptions take most of it, and output costs $0. Bottom: one generation call to a general LLM bills its input and then every output token it writes. Illustrative arithmetic from public prices, not a benchmark.">}}
 
 # What to expect
 

@@ -353,7 +353,8 @@ export function getAllPosts(): Post[] {
   return posts.sort((a, b) => {
     const da = String(a.frontmatter.date ?? "");
     const db = String(b.frontmatter.date ?? "");
-    return db.localeCompare(da);
+    // Same-day series stay in reading order, independent of filesystem order.
+    return db.localeCompare(da) || a.path.localeCompare(b.path, undefined, { numeric: true });
   });
 }
 
