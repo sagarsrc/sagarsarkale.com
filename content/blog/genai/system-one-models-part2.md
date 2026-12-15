@@ -1,6 +1,6 @@
 ---
 title: "Confidence isn't accuracy"
-date: "2026-12-13"
+date: "2026-12-15"
 summary: "System One models, Part 2: training, calibration, evaluation, and cost."
 description: "How to train and evaluate System One decision models, why confidence is not accuracy, and where their cost and limitations show up."
 toc: true
