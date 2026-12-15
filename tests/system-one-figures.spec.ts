@@ -34,9 +34,10 @@ for (const width of [390, 1440]) {
   }
 }
 
-test('System One listing puts part 1 before part 2', async ({ page }) => {
+test('System One listing puts December 15 part 2 before December 13 part 1', async ({ page }) => {
   await page.goto('http://localhost:3000/blog', { waitUntil: 'domcontentloaded' });
   const paths = await page.locator('main a[href*="/system-one-models-part"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   expect(paths.findIndex((path) => path?.includes('part1'))).toBeGreaterThanOrEqual(0);
-  expect(paths.findIndex((path) => path?.includes('part2'))).toBeGreaterThan(paths.findIndex((path) => path?.includes('part1')));
+  expect(paths.findIndex((path) => path?.includes('part2'))).toBeGreaterThanOrEqual(0);
+  expect(paths.findIndex((path) => path?.includes('part1'))).toBeGreaterThan(paths.findIndex((path) => path?.includes('part2')));
 });
