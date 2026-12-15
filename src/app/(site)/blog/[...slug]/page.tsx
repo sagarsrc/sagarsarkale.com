@@ -29,10 +29,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = post.frontmatter.title;
   const description = post.frontmatter.description || post.frontmatter.summary || '';
 
-  const ogImageUrl = post.coverImage
-    ? post.coverImage
+  // Article covers may be SVGs or arbitrary aspect ratios. Share only dedicated raster cards.
+  const socialImage = post.frontmatter.socialImage;
+  const ogImageUrl = socialImage && /\.(png|jpe?g|webp)(\?.*)?$/i.test(socialImage)
+    ? socialImage
     : `/og/blog/${slug.join('/')}.png`;
-  const ogImages = [{ url: ogImageUrl, width: 1200, height: 630, alt: title }];
+  const ogImages = [{
+    url: ogImageUrl,
+    width: 1200,
+    height: 630,
+    type: /\.jpe?g(\?.*)?$/i.test(ogImageUrl) ? 'image/jpeg' : /\.webp(\?.*)?$/i.test(ogImageUrl) ? 'image/webp' : 'image/png',
+    alt: title,
+  }];
 
   return {
     title,
@@ -58,7 +66,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title,
       description,
-      images: ogImages.map((img) => img.url),
+      images: ogImages.map(({ url, alt }) => ({ url, alt })),
+      creator: '@sagar_sarkale',
     },
   };
 }

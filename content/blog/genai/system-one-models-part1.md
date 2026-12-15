@@ -2,6 +2,7 @@
 title: "Decisions don't need essays"
 date: "2026-12-13"
 cover: "https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/000-cover.png"
+socialImage: "https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/system-one-models-part1/000-social.jpg"
 summary: "System One models, Part 1: typed questions in, probabilities out, with no generated text."
 description: "The architecture of System One decision models: typed requests, shared state, probability readouts, and handling more than 16 options."
 toc: true

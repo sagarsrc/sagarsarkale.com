@@ -1,10 +1,13 @@
+import { createPageMetadata } from '@/lib/metadata';
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { WorkTabs } from "@/components/WorkTabs";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "Work",
-};
+  description: "Sagar Sarkale’s work as a founder, AI consultant, and data scientist: what he built, where, and why.",
+  path: "/work",
+});
 
 function RoleLabel({ role, type }: { role: string; type: string }) {
   return (

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = post.frontmatter.title;
   const description = post.frontmatter.description || post.frontmatter.summary || '';
-  const ogImages = [{ url: `/og/agents/${slug}.png`, width: 1200, height: 630, alt: title }];
+  const ogImages = [{ url: `/og/agents/${slug}.png`, width: 1200, height: 630, type: 'image/png', alt: title }];
 
   return {
     title,
@@ -49,7 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title,
       description,
-      images: ogImages.map((img) => img.url),
+      images: ogImages.map(({ url, alt }) => ({ url, alt })),
+      creator: '@sagar_sarkale',
     },
   };
 }

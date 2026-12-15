@@ -1,10 +1,13 @@
+import { createPageMetadata } from '@/lib/metadata';
 import Link from "next/link";
 import { getAllPosts } from "@/lib/content";
 import type { Post } from "@/types/content";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "AGENTS.md",
-};
+  description: "A running log on agentic tools, coding workflows, models, harnesses, and lessons learned.",
+  path: "/agents",
+});
 
 export default function AgentsPage() {
   const posts = getAllPosts().filter((p: Post) => p.section === "agents").reverse();

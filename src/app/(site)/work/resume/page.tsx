@@ -1,10 +1,13 @@
+import { createPageMetadata } from '@/lib/metadata';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { DownloadResumeButton, ResumeFrame } from '@/components/ResumeFrame';
 import { WorkTabs } from '@/components/WorkTabs';
 
-export const metadata = {
-  title: 'Resume',
-};
+export const metadata = createPageMetadata({
+  title: "Resume",
+  description: "Sagar Sarkale’s resume: engineering experience, projects, and work history.",
+  path: "/work/resume",
+});
 
 // Source of truth lives on R2; it is fetched once at build time and embedded.
 const RESUME_URL = 'https://pub-9f767bb50303496e94b0f84838fbefc0.r2.dev/resume/sagar-sarkale-resume.html';

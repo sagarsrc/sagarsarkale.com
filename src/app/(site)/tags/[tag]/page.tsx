@@ -3,6 +3,7 @@ import { getAllPosts } from '@/lib/content';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { formatDate } from '@/lib/utils';
 import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 
 interface Props {
   params: Promise<{ tag: string }>;
@@ -21,7 +22,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tag } = await params;
-  return { title: `#${tag}` };
+  return createPageMetadata({
+    title: `#${tag}`,
+    description: `Posts tagged #${tag} by Sagar Sarkale.`,
+    path: `/tags/${encodeURIComponent(tag)}`,
+  });
 }
 
 export default async function TagPage({ params }: Props) {

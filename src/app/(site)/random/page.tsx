@@ -1,12 +1,15 @@
+import { createPageMetadata } from '@/lib/metadata';
 import Link from "next/link";
 import { getAllPosts } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { formatDate } from "@/lib/utils";
 import type { Post } from "@/types/content";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "Random",
-};
+  description: "Personal writing and reflections by Sagar Sarkale, beyond the technical deep-dives.",
+  path: "/random",
+});
 
 export default function RandomPage() {
   const posts = getAllPosts().filter((p: Post) => p.section === "random");

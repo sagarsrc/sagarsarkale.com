@@ -1,11 +1,14 @@
+import { createPageMetadata } from '@/lib/metadata';
 import Image from "next/image";
 import { getAboutContent } from "@/lib/content";
 import { MDXRenderer } from "@/components/MDXRenderer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "About",
-};
+  description: "How Sagar Sarkale builds, experiments, and learns while leading engineering at CMUL8 and building QuickCall.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   const { frontmatter, content } = getAboutContent();

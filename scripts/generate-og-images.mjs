@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import matter from 'gray-matter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT_DIR = path.join(__dirname, '..', 'content');
@@ -22,23 +23,6 @@ function loadInterFont() {
     throw new Error(`Inter font not found at ${fontPath}. Run: curl -L "https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip" -o /tmp/inter.zip && unzip -j /tmp/inter.zip "extras/ttf/Inter-SemiBold.ttf" -d public/fonts/Inter/`);
   }
   return fs.readFileSync(fontPath);
-}
-
-function parseFrontmatter(raw) {
-  const match = raw.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return {};
-  const lines = match[1].split('\n');
-  const fm = {};
-  for (const line of lines) {
-    const m = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
-    if (m) {
-      let val = m[2].trim();
-      if (val.startsWith('"') && val.endsWith('"')) val = val.slice(1, -1);
-      else if (val.startsWith("'") && val.endsWith("'")) val = val.slice(1, -1);
-      fm[m[1]] = val;
-    }
-  }
-  return fm;
 }
 
 function getMdFiles(dir) {
@@ -136,10 +120,8 @@ async function main() {
     for (const file of files) {
       const filePath = path.join(CONTENT_DIR, dir, file);
       const raw = fs.readFileSync(filePath, 'utf-8');
-      const fm = parseFrontmatter(raw);
+      const { data: fm } = matter(raw);
       const slug = file.replace(/\.(md|mdx)$/, '');
-
-      if (section === 'blog' && fm.cover) continue;
 
       posts.push({
         section,
@@ -151,7 +133,7 @@ async function main() {
     }
   }
 
-  console.log(`Generating OG images for ${posts.length} posts without covers...`);
+  console.log(`Generating OG images for ${posts.length} posts...`);
 
   for (const post of posts) {
     const relPath = post.subsection
@@ -159,10 +141,7 @@ async function main() {
       : path.join(post.section, `${post.slug}.png`);
     const outputPath = path.join(OUTPUT_DIR, relPath);
 
-    if (fs.existsSync(outputPath)) {
-      console.log(`Skipping (exists): ${outputPath}`);
-      continue;
-    }
+    // Always regenerate: title, description, font, and template changes must ship.
     await generateOgImage(post.title, post.description, outputPath, post.section);
   }
 

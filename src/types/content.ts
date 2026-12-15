@@ -12,6 +12,7 @@ export interface PostFrontmatter {
   showTags?: boolean;
   hideBackToTop?: boolean;
   cover?: string;
+  socialImage?: string; // Dedicated 1200×630 raster share card, separate from article cover.
 }
 
 export interface Post {

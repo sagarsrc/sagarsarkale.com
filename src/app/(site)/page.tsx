@@ -10,6 +10,10 @@ import { SocialIcons } from '@/components/SocialIcons';
 import { ScrollStage } from '@/components/ScrollStage';
 import { siteConfig } from '@/config/site';
 
+export const metadata = {
+  alternates: { canonical: 'https://sagarsarkale.com' },
+};
+
 const CALL = 'https://calendar.app.google/ZhNwbEtAJK5CgNWy5';
 
 const press = [

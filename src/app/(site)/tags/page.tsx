@@ -1,9 +1,13 @@
 import Link from 'next/link';
 import { getAllPosts } from '@/lib/content';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = { title: 'Tags' };
+export const metadata = createPageMetadata({
+  title: 'Tags',
+  description: 'Browse Sagar Sarkale’s writing by topic and tag.',
+  path: '/tags',
+});
 
 export default function TagsPage() {
   const posts = getAllPosts();

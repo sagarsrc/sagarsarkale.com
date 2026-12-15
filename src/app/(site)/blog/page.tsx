@@ -1,11 +1,14 @@
+import { createPageMetadata } from '@/lib/metadata';
 import { getAllPosts } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BlogList } from "@/components/BlogList";
 import type { Post } from "@/types/content";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "Blog",
-};
+  description: "Technical deep-dives on AI, language models, and agentic tools by Sagar Sarkale.",
+  path: "/blog",
+});
 
 export default function BlogPage() {
   const posts = getAllPosts().filter((p: Post) => p.section === "blog");

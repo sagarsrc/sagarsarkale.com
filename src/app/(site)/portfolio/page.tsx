@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 import { HalftoneField } from '@/components/HalftoneField';
 import { Reveal, ScrollVar } from '@/components/Motion';
 import { SocialIcons } from '@/components/SocialIcons';
@@ -8,10 +8,11 @@ import { PortfolioVisual, type PortfolioVisualKind } from '@/components/Portfoli
 import '../landing.css';
 import './portfolio.css';
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Portfolio',
   description: 'When the playbook ends, I write the next one. Sagar Sarkale builds agent systems, harness forensics, models from scratch, and teams that deliver.',
-};
+  path: '/portfolio',
+});
 
 const CALL = 'https://calendar.app.google/ZhNwbEtAJK5CgNWy5';
 const EMAIL = 'sagar@quickcall.dev';
