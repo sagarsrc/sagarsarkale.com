@@ -1,4 +1,5 @@
 import { test, expect } from 'playwright/test';
+import { chromium, firefox } from 'playwright';
 
 for (const width of [390, 1440, 2844]) {
   test(`Long-caption diagram stays centered with reachable controls at ${width}px`, async ({ page }) => {
@@ -62,3 +63,45 @@ test('Fit adapts to short windows and viewport changes', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.diagram-zoom-dialog')).not.toBeVisible();
 });
+
+for (const browserName of ['chromium', 'firefox'] as const) {
+  test.describe(`${browserName} zoom stability`, () => {
+    for (const width of [390, 1192]) {
+      test(`repeated plus/minus settles without layout oscillation at ${width}px`, async () => {
+        test.setTimeout(60_000);
+        const browser = await ({ chromium, firefox })[browserName].launch();
+        const page = await browser.newPage();
+        try {
+          const resizeErrors: string[] = [];
+          page.on('pageerror', (error) => {
+            if (error.message.includes('ResizeObserver')) resizeErrors.push(error.message);
+          });
+          await page.setViewportSize({ width, height: 862 });
+          await page.goto('http://localhost:3000/blog/genai/system-one-models-part2/', { waitUntil: 'domcontentloaded' });
+          await page.locator('.architecture-diagram[role="button"]').first().click();
+          const stage = page.locator('.diagram-zoom-stage');
+          await stage.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+          for (let i = 0; i < 6; i++) {
+            await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+            await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+          }
+          const layouts = await stage.evaluate(async (el) => {
+            const frames: string[] = [];
+            for (let i = 0; i < 60; i++) {
+              await new Promise(requestAnimationFrame);
+              const image = el.querySelector('img')!.getBoundingClientRect();
+              frames.push(JSON.stringify([el.clientWidth, el.clientHeight, el.scrollLeft, el.scrollTop, image.x, image.y, image.width, image.height]));
+            }
+            return [...new Set(frames.slice(15))];
+          });
+          expect(layouts, 'image/scroll viewport must remain still across consecutive frames').toHaveLength(1);
+          expect(resizeErrors).toEqual([]);
+          await expect(page.locator('.diagram-zoom-actions')).toContainText('100%');
+          await page.screenshot({ path: `/tmp/system-one-qa/zoom-stable-${browserName}-${width}.png` });
+        } finally {
+          await browser.close();
+        }
+      });
+    }
+  });
+}

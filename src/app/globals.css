@@ -729,7 +729,11 @@ blockquote p { margin: 0.5rem 0; }
 .diagram-zoom-stage {
   min-width: 0;
   min-height: 0;
-  overflow: auto;
+  /* Keep the measured viewport fixed when zoom crosses either overflow boundary. */
+  overflow: scroll;
+  scrollbar-gutter: stable both-edges;
+  overflow-anchor: none;
+  scroll-behavior: auto;
   padding: clamp(1rem, 3vw, 2rem);
   background: var(--surface);
   overscroll-behavior: contain;

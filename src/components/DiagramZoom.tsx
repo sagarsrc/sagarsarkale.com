@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Maximize, Minus, Plus, X } from 'lucide-react';
 
 const MIN_ZOOM = 1;
@@ -37,8 +37,9 @@ export function DiagramZoom() {
       const naturalHeight = preview instanceof HTMLImageElement ? preview.naturalHeight : preview.viewBox.baseVal.height;
       if (!naturalWidth || !naturalHeight) return;
       const scale = Math.min(width / naturalWidth, height / naturalHeight) * zoomRef.current;
-      const mediaWidth = naturalWidth * scale;
-      const mediaHeight = naturalHeight * scale;
+      // Round down: subpixel overflow must not toggle scrollbars at the fit boundary.
+      const mediaWidth = Math.floor(naturalWidth * scale);
+      const mediaHeight = Math.floor(naturalHeight * scale);
       preview.style.setProperty('width', `${mediaWidth}px`, 'important');
       preview.style.setProperty('height', `${mediaHeight}px`, 'important');
       canvas.style.width = `${Math.max(width, mediaWidth)}px`;
@@ -118,22 +119,20 @@ export function DiagramZoom() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     zoomRef.current = zoom;
     stage.dataset.zoomed = zoom > MIN_ZOOM ? 'true' : 'false';
     fitPreviewRef.current();
-    requestAnimationFrame(() => {
-      if (zoom === MIN_ZOOM) {
-        stage.scrollTo({ top: 0, left: 0 });
-        return;
-      }
-      stage.scrollTo({
-        left: Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2),
-        top: Math.max(0, (stage.scrollHeight - stage.clientHeight) / 2),
-      });
-    });
+    // Resize and recenter before paint. No queued scroll animations competing with resize.
+    // Read the browser's real range; reserved scrollbar gutters affect scrollWidth.
+    if (zoom === MIN_ZOOM) {
+      stage.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    } else {
+      stage.scrollTo({ left: stage.scrollWidth, top: stage.scrollHeight, behavior: 'instant' });
+      stage.scrollTo({ left: stage.scrollLeft / 2, top: stage.scrollTop / 2, behavior: 'instant' });
+    }
   }, [zoom]);
 
   const close = () => dialogRef.current?.close();
